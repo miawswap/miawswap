@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiawSwap — Solana DEX</title>
+<meta name="description" content="MiawSwap is a non-custodial Solana DEX. Swap tokens with live quotes, trade with a live chart, add liquidity, create pools, deploy your own token, and place limit orders. MiawSwap never holds your funds or keys — every transaction is signed in your own wallet.">
+<meta name="application-name" content="MiawSwap">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://miawswap.my.id/">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiawSwap">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="sitemap" type="application/xml" href="./sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiawSwap">
+<meta property="og:url" content="https://miawswap.my.id/">
+<meta property="og:title" content="MiawSwap — Solana DEX">
+<meta property="og:description" content="MiawSwap is a non-custodial Solana DEX: live swaps, live charts, liquidity pools, token creation, and limit orders. Every transaction is signed in your own wallet.">
+<meta property="og:image" content="https://miawswap.my.id/og-1200x630.png">
+<meta property="og:image:secure_url" content="https://miawswap.my.id/og-1200x630.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MiawSwap — Solana DEX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MiawSwap — Solana DEX">
+<meta name="twitter:description" content="MiawSwap is a non-custodial Solana DEX: live swaps, live charts, liquidity pools, token creation, and limit orders. Every transaction is signed in your own wallet.">
+<meta name="twitter:image" content="https://miawswap.my.id/og-1200x630.png">
+<meta name="twitter:image:alt" content="MiawSwap — Solana DEX">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MiawSwap","alternateName":"MiawSwap — Solana DEX","url":"https://miawswap.my.id/","description":"MiawSwap is a non-custodial Solana DEX for swaps, live charts, liquidity pools, token creation, and limit orders. Every transaction is signed in the user's own wallet.","applicationCategory":"FinanceApplication","operatingSystem":"Web","image":"https://miawswap.my.id/og-1200x630.png","logo":"https://miawswap.my.id/icon-512.png","screenshot":["https://miawswap.my.id/screenshots/swap.png","https://miawswap.my.id/screenshots/trade.png","https://miawswap.my.id/screenshots/liquidity.png","https://miawswap.my.id/screenshots/create-token.png"]}</script>
+<link rel="preconnect" href="https://lite-api.jup.ag">
+<link rel="dns-prefetch" href="https://lite-api.jup.ag">
+<link rel="preload" href="./app-core.min.js" as="script">
+<style>
+  :root{
+    --bg:#000000; --card:#0a0a0a; --card2:#141414; --line:#262626;
+    --text:#f5f5f5; --muted:#a3a3a3;
+    --accent:#f5f5f5; --accent2:#2bd99a; --accent-soft:#1f1f1f;
+    --green:#2bd99a; --red:#ff5c73; --amber:#f5b84c;
+    --shadow:0 12px 34px rgba(0,0,0,.6);
+    --cta:#f5f5f5;
+  }
+  @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url("./vendor/fonts/pjs-var.woff2") format("woff2")}
+  *{box-sizing:border-box}
+  html,body{overflow-x:hidden}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-variant-numeric:tabular-nums}
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 2px 18px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .logo svg{display:block;border-radius:8px}
+  .foot-logo{display:inline-flex;vertical-align:-3px;margin-right:6px}
+  .foot-logo svg{display:block;border-radius:4px}
+  .catmark{width:34px;height:34px;display:block;flex:none}
+  .catmark-sm{width:20px;height:20px;display:inline-block;vertical-align:-4px;margin-right:6px}
+  .trade-brand{display:inline-flex;flex:none;align-items:center}
+  .trade-brand .catmark{width:32px;height:32px}
+  .brand-msg{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .brand-msg .catmark{width:36px;height:36px}
+  .brand h1{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:.82rem;font-weight:500}
+  .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:700;min-height:2.25rem}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+  button{font:inherit;cursor:pointer;border:0;color:inherit}
+  .btn-cta{background:var(--cta);color:#000;font-weight:800;padding:16px;border-radius:16px;width:100%;min-height:2.25rem;font-size:1rem}
+  .btn-cta:disabled{opacity:.55;cursor:not-allowed}
+  .btn-wallet{background:var(--cta);color:#000;font-weight:800;padding:10px 18px;border-radius:999px;white-space:nowrap;min-height:2.25rem}
+  .install-wrap{display:inline-flex;align-items:center;gap:2px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 14px;min-height:2.25rem}
+  .install-wrap[hidden]{display:none}
+  .btn-install{background:transparent;color:var(--text);font-weight:700;font-size:.82rem;padding:6px 4px;white-space:nowrap}
+  .btn-install-x{background:transparent;color:var(--muted);font-weight:700;font-size:.85rem;padding:6px 8px;line-height:1}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line);padding:12px 14px;border-radius:14px;font-weight:700;min-height:2.25rem;width:100%}
+  .layout{display:grid;grid-template-columns:minmax(0,560px);justify-content:center;gap:20px;align-items:start}
+  @media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .col{display:grid;gap:20px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+  .card .sub{margin:0 0 14px;color:var(--muted);font-size:.82rem;font-weight:500}
+  .walletbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 20px;box-shadow:var(--shadow);font-size:.88rem;line-height:1.55;word-break:break-all}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--card2);border-radius:14px;padding:5px;margin-bottom:18px}
+  .tab{padding:11px;border-radius:10px;background:transparent;color:var(--muted);font-weight:700;min-height:2.25rem}
+  .tab.active{background:var(--card);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .field{background:var(--card2);border-radius:16px;padding:14px 16px}
+  .field-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .flabel{font-size:.8rem;font-weight:600;color:var(--muted);margin:0 0 6px}
+  .amount{background:transparent;border:0;color:var(--text);font-size:1.55rem;font-weight:700;width:100%;min-width:0;padding:0;font-variant-numeric:tabular-nums}
+  .amount:focus{outline:none}
+  .amount::placeholder{color:var(--muted)}
+  .out-amt{font-size:1.55rem;font-weight:700;word-break:break-all;line-height:1.25}
+  .usd{font-size:.82rem;color:var(--muted);font-weight:500;margin-top:4px}
+  .tokbtn{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:800;min-height:2.25rem;flex:none}
+  .tokbtn .caret{color:var(--muted);font-weight:600}
+  .tcircle{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.62rem;font-weight:800;flex:none;letter-spacing:.01em}
+  .flip-wrap{display:flex;justify-content:center;margin:-11px 0;position:relative;z-index:2}
+  .flip{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);border:3px solid var(--card);color:var(--accent);font-size:17px;font-weight:800;display:grid;place-items:center}
+  .rate-row{display:flex;justify-content:space-between;gap:14px;margin:14px 2px 0;font-size:.85rem;font-weight:600}
+  .rate-row .route{color:var(--muted);font-weight:600;text-align:right;word-break:break-word}
+  .slip-label{font-size:.8rem;font-weight:600;color:var(--muted);margin:16px 0 8px}
+  .slip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:700;min-height:2.25rem}
+  .venue-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  @media(max-width:480px){.venue-cards{grid-template-columns:1fr}}
+  .venue-card{text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;padding:12px 14px;cursor:pointer}
+  .venue-card.active{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset}
+  .venue-card .vname{font-weight:800;font-size:.92rem}
+  .venue-card .vcost{color:var(--muted);font-size:.8rem;margin-top:3px}
+  .venue-card .vsave{color:var(--accent2);font-weight:800;font-size:.8rem;margin-top:3px}
+  .vbadge{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--accent2);color:var(--accent2);font-size:.72rem;font-weight:800;vertical-align:middle}
+  .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .chip-input{width:96px;background:var(--card2);border:1px solid var(--line);border-radius:999px;color:var(--text);padding:8px 12px;font-weight:700;min-height:2.25rem;font:inherit}
+  .rows{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:9px}
+  .row{display:flex;justify-content:space-between;gap:14px;font-size:.85rem}
+  .row span{color:var(--muted);font-weight:500}
+  .row b{text-align:right;word-break:break-word;font-weight:700}
+  .status{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--line);font-size:.85rem;line-height:1.55;font-weight:500}
+  .status.err{background:rgba(255,113,134,.1);border-color:var(--red)}
+  .status.ok{background:rgba(43,217,154,.1);border-color:var(--green)}
+  .note{color:var(--muted);font-size:.78rem;line-height:1.55;margin-top:10px;font-weight:500}
+  .warn{background:rgba(255,113,134,.08);border:1px solid var(--red);border-radius:20px;padding:16px 20px;font-size:.85rem;line-height:1.6;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:480px){.grid2{grid-template-columns:1fr}}
+  .linkbtn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:14px;border-radius:16px;font-weight:800;border:1px solid var(--line);background:var(--card2);color:var(--text);min-height:2.25rem}
+  .linkbtn.cta{background:var(--cta);color:#fff;border:0}
+  .pos{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--card2)}
+  .pos h4{margin:0 0 6px;font-size:.92rem;font-weight:800}
+  .pos .del{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;min-height:2.25rem}
+  .empty{border:1px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-size:.85rem;font-weight:500;margin-top:10px}
+  .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+  .mchip{padding:6px 12px;font-size:.82rem;min-height:2rem}
+  .market-scroll{max-height:440px;overflow-y:auto;margin-top:6px}
+  .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;padding:10px 6px;border-radius:12px;min-height:2.25rem}
+  .mrow:hover{background:var(--card2)}
+  .mrow .minfo{min-width:0;flex:1}
+  .mrow .msym{display:block;font-weight:800;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .mname{display:block;color:var(--muted);font-size:.76rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .mprice{margin-left:auto;text-align:right;font-weight:700;font-size:.9rem;flex:none}
+  .mrow .mmeta{font-size:.72rem;color:var(--muted);font-weight:600;white-space:nowrap}
+  .chg{font-size:.76rem;font-weight:700}
+  .chg.up{color:var(--green)} .chg.down{color:var(--red)}
+  .paste-row{display:flex;gap:8px;margin-top:10px}
+  .paste-row .dinput{flex:1;min-width:0}
+  .paste-err{color:var(--red);font-size:.8rem;font-weight:600;margin-top:8px}
+  .yc-title{font-weight:800;font-size:.85rem;margin:14px 0 2px}
+  .yrow{display:flex;align-items:stretch;gap:2px;border-radius:12px}
+  .yrow .mrow{flex:1;min-width:0}
+  .yrow.flash,.mrow.flash{background:var(--accent-soft)}
+  .yrm{flex:none;background:transparent;border:0;color:var(--muted);font-size:1rem;padding:0 8px;min-height:2.25rem;border-radius:10px;cursor:pointer}
+  .yrm:hover{color:var(--red);background:var(--card2)}
+  .mrowline{display:flex;align-items:stretch;gap:2px;border-radius:12px}
+  .mrowline .mrow{flex:1;min-width:0}
+  .chartbtn{flex:none;background:transparent;border:0;color:var(--muted);padding:0 8px;min-height:2.25rem;border-radius:10px;cursor:pointer;display:flex;align-items:center}
+  .chartbtn:hover{color:var(--accent);background:var(--card2)}
+  .chartbtn.active{color:var(--accent);background:var(--card2)}
+  .chartbtn svg{width:18px;height:18px}
+  .chartpanel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:2px 0 8px}
+  .chart-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .chart-head .csym{font-weight:800;font-size:.9rem}
+  .chart-head .clast{font-weight:700;font-size:.9rem;margin-left:auto}
+  .chart-tfs{display:flex;gap:6px;margin:8px 0}
+  .tf-chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;cursor:pointer}
+  .tf-chip.active{color:var(--accent);border-color:var(--accent)}
+  .chartpanel canvas{width:100%;height:220px;display:block;touch-action:pan-y}
+  .chart-wrap{position:relative}
+  .chart-stats{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .chart-stats .csym{font-weight:800;font-size:.92rem}
+  .chart-stats .cstat{color:var(--muted);font-size:.74rem;font-weight:600}
+  .chart-stats .cstat b{color:var(--text)}
+  #tsPrice{transition:color .25s}
+  #tsPrice.flash-up{color:#14f195}
+  #tsPrice.flash-down{color:#ff5c7a}
+  .chart-tip{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.7rem;line-height:1.5;color:var(--text);pointer-events:none;z-index:3;white-space:nowrap}
+  .chart-tip.hidden{display:none}
+  .chart-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .ca-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ca-label{font-size:.72rem;font-weight:800;color:var(--muted)}
+  .bsbtn{flex:none;border:0;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:800;cursor:pointer;color:#08130d}
+  .bsbtn.buy{background:#14f195}
+  .bsbtn.sell{background:#ff5c7a;color:#1a060b}
+  .bsbtn:hover{filter:brightness(1.08)}
+  .chart-mm{display:flex;justify-content:space-between;color:var(--muted);font-size:.7rem;font-weight:600;margin-top:4px}
+  .chart-msg{color:var(--muted);font-size:.8rem;text-align:center;padding:18px 6px}
+  .mint-scroll{max-height:340px;overflow-y:auto;display:grid;gap:2px}
+  .mintrow{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;min-height:2.25rem}
+  .mintrow:hover{background:var(--card2)}
+  .mintrow .msym{width:52px;flex:none;font-weight:800;font-size:.82rem;word-break:break-all}
+  .mintrow .mint{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .copybtn{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.78rem;min-height:2.25rem;flex:none}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .step .num{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;margin-bottom:12px}
+  .step h3{margin:0 0 6px;font-size:.98rem;font-weight:800}
+  .step p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.55;font-weight:500}
+  footer{margin-top:26px;color:var(--muted);font-size:.78rem;line-height:1.7;text-align:center;font-weight:500}
+  .hidden{display:none!important}
+  .scrim{position:fixed;inset:0;background:rgba(8,9,14,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  @media(min-width:640px){.scrim{align-items:center;padding:20px}}
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:440px;max-height:82vh;display:flex;flex-direction:column;padding:20px;box-shadow:var(--shadow)}
+  @media(min-width:640px){.sheet{border-radius:22px}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .sheet-head h3{margin:0;font-size:1.05rem;font-weight:800}
+  .xbtn{width:36px;height:36px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:800;display:grid;place-items:center}
+  .search{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:13px 16px;font:inherit;font-weight:600;margin-bottom:12px}
+  .search:focus{outline:2px solid var(--accent)}
+  .picker-list{overflow-y:auto;display:grid;gap:2px}
+  .prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;padding:10px 8px;border-radius:12px;min-height:2.25rem}
+  .prow:hover{background:var(--card2)}
+  .prow .psym{font-weight:800;font-size:.92rem}
+  .prow .pname{color:var(--muted);font-size:.76rem;font-weight:500}
+  .prow .pmint{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--muted)}
+  .wicon{width:34px;height:34px;border-radius:10px;flex:none;object-fit:contain;background:var(--card2)}
+  .wletter{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800}
+  .wtag{margin-left:auto;font-size:.72rem;font-weight:700;color:var(--accent2);flex:none}
+  .wopen{margin-left:auto;font-size:.72rem;font-weight:700;color:var(--muted);flex:none}
+  .official-banner{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:.82rem;line-height:1.55;font-weight:500;margin-bottom:20px}
+  .official-banner b{font-weight:800}
+  .sheet-foot{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;font-size:.8rem;line-height:1.55;color:var(--muted);font-weight:500}
+  .confirm-rows{display:grid;gap:9px;margin-bottom:16px}
+  .confirm-rows .row{font-size:.9rem}
+  .confirm-actions{display:grid;gap:10px}
+
+  .settings{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card2)}
+  .settings h3{margin:0 0 4px;font-size:.95rem;font-weight:800}
+  .settings .slip-label{margin:14px 0 8px}
+  .settings .slip-label:first-of-type{margin-top:10px}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;font-size:.85rem;font-weight:600}
+  .set-row span small{display:block;color:var(--muted);font-weight:500;font-size:.76rem;margin-top:2px}
+  .set-row input[type="checkbox"]{width:22px;height:22px;accent-color:var(--accent);flex:none;cursor:pointer}
+  .set-select{background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--text);padding:8px 12px;font-weight:700;font:inherit;min-height:2.25rem;flex:none}
+  .impact-ok{color:var(--green)} .impact-warn{color:var(--amber)} .impact-bad{color:var(--red)}
+  .impact-alert{margin-top:12px;padding:11px 13px;border-radius:12px;background:rgba(255,113,134,.1);border:1px solid var(--red);font-size:.85rem;line-height:1.55;font-weight:600}
+
+  @media(max-width:480px){.tab{padding:10px 4px;font-size:.82rem}}
+  .dlabel{font-size:.8rem;font-weight:600;color:var(--muted);margin:14px 0 7px;display:block}
+  .dlabel:first-of-type{margin-top:0}
+  .dinput,.dtextarea,.dselect{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:12px 14px;font:inherit;font-size:.95rem;min-height:2.25rem}
+  .dtextarea{resize:vertical;min-height:64px}
+  .dinput:focus,.dtextarea:focus,.dselect:focus{outline:2px solid var(--accent)}
+  .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+  .toggle b{font-size:.92rem}
+  .toggle p{margin:3px 0 0;font-size:.78rem;color:var(--muted);line-height:1.5}
+  .switch{position:relative;width:48px;height:28px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+  .switch i:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+  .switch input:checked+i{background:var(--accent2)}
+  .switch input:checked+i:after{left:23px}
+  .imgprev{width:72px;height:72px;border-radius:16px;border:1px solid var(--line);object-fit:cover;background:var(--card2);display:none}
+  .dsteps{display:grid;gap:8px;margin-top:12px}
+  .dstep{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;line-height:1.5}
+  .dstep .n{width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;flex:none;font-size:.8rem}
+  .dstep.done .n{background:var(--accent2);color:#032117}
+  .dstep.fail .n{background:var(--red);color:#fff}
+  .mono{font-family:ui-monospace,SFMono,Menlo,monospace;font-size:.78rem;word-break:break-all}
+  .tokcard{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--card2)}
+  .tokcard h4{margin:0 0 4px;font-size:.95rem}
+  .badge{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);margin:2px 4px 2px 0}
+  .badge.good{color:var(--green);border-color:var(--green)}
+  .badge.warn{color:var(--amber);border-color:var(--amber)}
+  .checklist{display:grid;gap:7px;margin-top:10px;font-size:.9rem}
+  .checklist div{display:flex;justify-content:space-between;gap:12px}
+  .ok-t{color:var(--green);font-weight:800}.warn-t{color:var(--amber);font-weight:800}
+  .btn-inline{width:auto;padding:10px 14px}
+  .sheet-scroll{overflow-y:auto}
+  .deploy-seg{display:flex;gap:4px;background:var(--card2);border-radius:14px;padding:5px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+  .deploy-seg::-webkit-scrollbar{display:none}
+  .dseg{flex:1 0 auto;white-space:nowrap;padding:10px 12px;border-radius:10px;background:transparent;color:var(--muted);font-weight:800;min-height:2.25rem;font-size:.88rem}
+  .dseg.active{background:var(--card);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .dseg.burn-seg.active{color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+  .dseg.lock-seg.active{color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset}
+  .burn-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card2);margin-top:4px}
+  .btn-burn{background:#ff5c7a;color:#1a060b;font-weight:800;padding:12px;border-radius:14px;width:100%;min-height:44px;font-size:.95rem;margin-top:16px}
+  .btn-burn:disabled{opacity:.55;cursor:not-allowed}
+  .burn-pct-chip.active,.lock-pct-chip.active{background:rgba(255,92,122,.15);border-color:var(--red);color:var(--red)}
+  .btn-lock{background:var(--accent2);color:#032117;font-weight:800;padding:12px;border-radius:14px;width:100%;min-height:44px;font-size:.95rem;margin-top:16px}
+  .btn-lock:disabled{opacity:.55;cursor:not-allowed}
+  .btn-danger-ghost{background:rgba(255,92,122,.08);color:var(--red);border:1px solid var(--red);padding:12px 14px;border-radius:14px;font-weight:800;min-height:2.25rem;width:100%}
+  .btn-danger-ghost:disabled{opacity:.5;cursor:not-allowed}
+  @media(max-width:480px){.dseg{font-size:.8rem;padding:9px 10px}}
+  .stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  @media(max-width:640px){.stats-strip{grid-template-columns:repeat(2,1fr)}}
+  .stat-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+  .stat-box .sl{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stat-box .sv{font-size:1rem;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pool-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--card2);width:100%;text-align:left;color:var(--text)}
+  .pool-card:hover{border-color:var(--muted)}
+  .pool-card h4{margin:0 0 6px;font-size:.95rem;font-weight:800}
+  .pool-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  @media(max-width:520px){.pool-meta{grid-template-columns:repeat(2,1fr)}}
+  .pool-meta div{min-width:0}
+  .pool-meta .pl{font-size:.66rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .pool-meta .pv{font-size:.85rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pool-detail{border:1px solid var(--accent2);border-radius:16px;padding:14px;margin-top:10px;background:var(--card2)}
+  .act-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.82rem;flex-wrap:wrap}
+  .act-row:last-child{border-bottom:0}
+  .act-row .at{color:var(--muted);font-weight:600;flex:none;min-width:118px}
+  .act-row .act-sum{flex:1;min-width:160px;overflow-wrap:anywhere}
+  .act-row .asig{font-family:ui-monospace,Menlo,monospace;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;min-width:0}
+  .act-ok{color:var(--green);font-weight:800;flex:none}
+  .act-fail{color:var(--red);font-weight:800;flex:none}
+  @media(max-width:520px){.act-row .at{min-width:0}}
+  .faq-card{max-width:1120px;margin:20px auto 0}
+  .faq-item{border-top:1px dashed var(--line);padding:10px 0}
+  .faq-item summary{cursor:pointer;font-weight:800;font-size:.9rem;list-style:none}
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary::after{content:" ▾";color:var(--muted)}
+  .faq-item[open] summary::after{content:" ▴"}
+  .faq-item p{color:var(--muted);font-size:.82rem;line-height:1.6;margin:8px 0 2px;font-weight:500}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tcircle.ticon{position:relative;overflow:hidden}
+  .tcircle.ticon .tinitials{display:grid;place-items:center;width:100%;height:100%}
+  .tcircle.ticon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .badge{display:inline-block;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:middle}
+  .badge-ok{background:rgba(20,241,149,.15);color:var(--accent2);border:1px solid rgba(20,241,149,.4)}
+  .badge-warn{background:rgba(255,113,134,.12);color:var(--red);border:1px solid rgba(255,113,134,.45)}
+  .prow .pprice{font-size:.8rem;font-weight:700;color:var(--muted);margin-left:8px;white-space:nowrap}
+  .cfmint-full{font-family:ui-monospace,Menlo,monospace;font-size:.68rem;word-break:break-all;text-align:right}
+
+  /* Trade (exchange) view */
+  .tabs{grid-template-columns:repeat(4,1fr)}
+  .layout.trade-mode{grid-template-columns:minmax(0,1fr)}
+  .trade-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .trade-pair{display:flex;align-items:center;gap:10px;min-width:0}
+  .trade-pair .pname{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+  .trade-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}
+  @media(max-width:640px){.trade-stats{grid-template-columns:repeat(2,1fr)}}
+  .tstat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+  .tstat .tl{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .tstat .tv{font-size:1rem;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trade-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:14px}
+  @media(max-width:880px){.trade-grid{grid-template-columns:minmax(0,1fr)}}
+  .trade-chart canvas{width:100%;height:320px;display:block;touch-action:pan-y}
+  @media(max-width:640px){.trade-chart canvas{height:260px}}
+  .order-card{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .bs-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+  .bs-toggle button{padding:11px;border-radius:9px;background:transparent;color:var(--muted);font-weight:800;min-height:2.25rem}
+  .bs-toggle button.buy-on{background:#14f195;color:#08130d}
+  .bs-toggle button.sell-on{background:#ff5c7a;color:#1a060b}
+  .otype{display:flex;gap:6px;margin:12px 0 4px}
+  .otype button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;min-height:2.25rem}
+  .otype button.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .big-trade{width:100%;padding:16px;border-radius:16px;font-weight:800;font-size:1rem;min-height:2.25rem;color:#08130d;margin-top:14px}
+  .big-trade.buy{background:#14f195}
+  .big-trade.sell{background:#ff5c7a;color:#1a060b}
+  .big-trade:disabled{opacity:.55;cursor:not-allowed}
+  .trade-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:880px){.trade-bottom{grid-template-columns:1fr}}
+  .trade-sub{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+  .trade-sub h3{margin:0 0 10px;font-size:.98rem;font-weight:800}
+  .trades-scroll{max-height:320px;overflow-y:auto}
+  .trow{display:grid;grid-template-columns:64px 52px 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:.8rem}
+  .trow:last-child{border-bottom:0}
+  .trow .tt{color:var(--muted);font-weight:600}
+  .trow .tside{font-weight:800}
+  .trow .tside.buy{color:var(--green)} .trow .tside.sell{color:var(--red)}
+  .trow .tamt{text-align:right;font-weight:700}
+  .depth-row{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.85rem}
+  .depth-row:last-child{border-bottom:0}
+  .depth-row span{color:var(--muted);font-weight:500}
+  .depth-row b{font-weight:700;text-align:right}
+  .impact-bar{height:8px;border-radius:999px;background:var(--card);overflow:hidden;margin-top:4px}
+  .impact-bar i{display:block;height:100%;background:var(--accent2)}
+  .pf-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:12px}
+  .pf-chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;font-size:.82rem;min-height:2.25rem;text-align:left}
+  .pf-chip .pfv{color:var(--muted);font-weight:600;font-size:.74rem;display:block}
+  .lo-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card)}
+  .lo-row .lo-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .lo-cancel{background:transparent;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:6px 14px;font-weight:800;font-size:.78rem;min-height:2.25rem}
+
+  /* Compact density pass — Mica: "tampilannya kebesaran bisa diperkecil" (2026-12-18) */
+  html{font-size:13.5px}
+  body{line-height:1.45}
+  .wrap{padding:12px 12px 32px}
+  header{padding:2px 2px 10px;gap:8px}
+  .brand{gap:9px}
+  .logo{width:32px;height:32px}
+  .brand h1{font-size:1.25rem}
+  .brand p{font-size:.74rem}
+  .pill{padding:5px 11px;font-size:.74rem;min-height:32px}
+  .btn-wallet{padding:8px 14px;min-height:36px}
+  .official-banner{padding:8px 11px;font-size:.76rem;line-height:1.45;margin-bottom:12px;border-radius:12px}
+  .layout{gap:12px}
+  .col{gap:12px}
+  .card{padding:14px;border-radius:16px}
+  .card h2{font-size:.98rem;margin:0 0 2px}
+  .card .sub{font-size:.76rem;margin:0 0 10px}
+  .walletbox{padding:10px 14px;border-radius:16px;font-size:.82rem;line-height:1.45}
+  .tabs{gap:3px;padding:4px;margin-bottom:12px;border-radius:12px}
+  .tab{padding:8px 4px;min-height:36px;border-radius:9px;font-size:.85rem}
+  .field{padding:10px 12px;border-radius:14px}
+  .flabel{font-size:.74rem;margin:0 0 4px}
+  .amount,.out-amt{font-size:1.3rem}
+  .usd{font-size:.76rem;margin-top:2px}
+  .tokbtn{padding:4px 11px 4px 4px;min-height:34px;gap:6px}
+  .tcircle{width:24px;height:24px;font-size:.56rem}
+  .flip{width:32px;height:32px;font-size:14px}
+  .flip-wrap{margin:-9px 0}
+  .rate-row{margin:9px 2px 0;font-size:.8rem}
+  .slip-label{font-size:.75rem;margin:10px 0 6px}
+  .slip{gap:6px}
+  .chip{padding:5px 11px;min-height:32px;font-size:.82rem}
+  .chip-input{padding:5px 10px;min-height:32px;width:84px}
+  .rows{margin-top:11px;padding-top:10px;gap:5px}
+  .row{font-size:.8rem;line-height:1.4}
+  .status{margin-top:10px;padding:9px 11px;font-size:.8rem;line-height:1.45;border-radius:12px}
+  .note{font-size:.73rem;line-height:1.45;margin-top:7px}
+  .btn-cta{padding:12px;min-height:44px;font-size:.95rem;border-radius:14px}
+  .btn-ghost{padding:9px 12px;min-height:38px;border-radius:12px}
+  .settings{margin-top:12px;padding:10px 12px;border-radius:14px}
+  .settings h3{font-size:.88rem;margin:0 0 2px}
+  .settings .slip-label{margin:9px 0 5px}
+  .settings .slip-label:first-of-type{margin-top:6px}
+  .set-row{padding:6px 0;font-size:.8rem;gap:10px}
+  .set-row span small{font-size:.71rem;line-height:1.35;margin-top:1px}
+  .set-row input[type="checkbox"]{width:19px;height:19px}
+  .set-select{padding:5px 10px;min-height:32px}
+  .impact-alert{margin-top:8px;padding:8px 10px;font-size:.8rem;line-height:1.45}
+  .venue-card{padding:9px 11px;border-radius:12px}
+  .venue-card .vname{font-size:.86rem}
+  .venue-card .vcost,.venue-card .vsave{font-size:.74rem;margin-top:2px}
+  .trade-top{gap:8px;margin-bottom:8px}
+  .trade-pair .pname{font-size:1.02rem}
+  .trade-stats{gap:7px;margin:8px 0 2px}
+  .tstat{padding:7px 9px;border-radius:11px}
+  .tstat .tl{font-size:.64rem}
+  .tstat .tv{font-size:.9rem;margin-top:1px}
+  .trade-grid{gap:11px;margin-top:10px}
+  .trade-chart canvas{height:260px}
+  @media(max-width:640px){.trade-chart canvas{height:210px}}
+  .order-card{padding:12px;border-radius:14px}
+  .bs-toggle button{padding:9px;min-height:40px}
+  .otype{gap:5px;margin:9px 0 2px}
+  .otype button{padding:7px;min-height:34px}
+  .big-trade{padding:12px;min-height:44px;margin-top:10px;border-radius:14px}
+  .trade-bottom{gap:11px;margin-top:11px}
+  .trade-sub{padding:12px;border-radius:14px}
+  .trade-sub h3{font-size:.9rem;margin:0 0 7px}
+  .trow{padding:5px 3px;font-size:.76rem;gap:6px}
+  .pf-strip{gap:6px;margin-top:8px;padding:2px 0 6px}
+  .pf-chip{padding:6px 10px;font-size:.78rem;min-height:34px;border-radius:11px}
+  .lo-row{padding:9px;margin-top:7px}
+  .lo-cancel{padding:4px 11px;min-height:30px}
+  .chart-tfs{gap:5px;margin:6px 0}
+  .tf-chip{padding:3px 9px;font-size:.7rem;min-height:26px}
+  .chartpanel{padding:8px 10px}
+  .chartpanel canvas{height:180px}
+  .steps{gap:12px;margin-top:12px}
+  .step{padding:14px;border-radius:16px}
+  .step .num{width:28px;height:28px;margin-bottom:8px}
+  .step h3{font-size:.92rem}
+  .step p{font-size:.8rem;line-height:1.45}
+  footer{margin-top:16px;font-size:.73rem;line-height:1.55}
+  .sheet{padding:15px}
+  .sheet-head{margin-bottom:10px}
+  .sheet-head h3{font-size:.98rem}
+  .search{padding:10px 13px;margin-bottom:9px}
+  .prow{padding:8px 7px;min-height:34px;gap:9px}
+  .prow .psym{font-size:.87rem}
+  .prow .pname{font-size:.72rem}
+  .wicon,.wletter{width:30px;height:30px}
+  .confirm-rows{gap:6px;margin-bottom:12px}
+  .confirm-rows .row{font-size:.84rem}
+  .confirm-actions{gap:8px}
+  .dlabel{font-size:.75rem;margin:10px 0 5px}
+  .dinput,.dtextarea,.dselect{padding:9px 11px;font-size:.88rem;min-height:34px;border-radius:12px}
+  .toggle{padding:9px 11px;margin-top:7px;border-radius:12px}
+  .toggle b{font-size:.86rem}
+  .toggle p{font-size:.73rem;line-height:1.4}
+  .switch{width:42px;height:24px}
+  .switch i:after{width:18px;height:18px}
+  .switch input:checked+i:after{left:21px}
+  .imgprev{width:60px;height:60px}
+  .dsteps{gap:6px;margin-top:9px}
+  .dstep{font-size:.83rem;line-height:1.4;gap:8px}
+  .dstep .n{width:21px;height:21px}
+  .tokcard{padding:11px;margin-top:8px;border-radius:14px}
+  .tokcard h4{font-size:.9rem}
+  .checklist{gap:5px;margin-top:8px;font-size:.85rem}
+  .pos{padding:11px;margin-top:8px}
+  .empty{padding:13px;font-size:.8rem;margin-top:8px}
+  .mrow{padding:8px 5px}
+  .mrow .msym{font-size:.87rem}
+  .mrow .mprice{font-size:.85rem}
+  .copybtn{padding:5px 11px;min-height:30px}
+  .xbtn{width:32px;height:32px}
+  .toast{padding:9px 16px;font-size:.8rem;bottom:16px}
+  @media(max-width:480px){.tab{padding:8px 2px;font-size:.78rem}.card{padding:12px}.wrap{padding:10px 10px 28px}}
+  .maxbtn{background:var(--accent-soft);border:1px solid var(--line);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;min-height:24px}
+
+  /* Simplified UI pass */
+  .trade-stats{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin:10px 0 2px}
+  .tstat{background:transparent;border:0;padding:0;border-radius:0;min-width:0}
+  .tstat .tl{font-size:.62rem}
+  .tstat .tv{font-size:.86rem}
+  .tstat.main .tv{font-size:1.35rem;line-height:1.1}
+  .mini-details{margin-top:6px}
+  .mini-details>summary,.collapse-sec>summary{cursor:pointer;color:var(--muted);font-size:.78rem;font-weight:700;list-style:none;padding:6px 0}
+  .mini-details>summary::-webkit-details-marker,.collapse-sec>summary::-webkit-details-marker{display:none}
+  .mini-details>summary::after,.collapse-sec>summary::after{content:" ▾"}
+  .mini-details[open]>summary::after,.collapse-sec[open]>summary::after{content:" ▴"}
+  .collapse-sec{margin-top:10px}
+  .collapse-sec>summary{color:var(--text);font-size:.9rem;font-weight:800}
+  details.trade-sub>summary{margin:0}
+  .settings-toggle{width:100%;text-align:left;background:transparent;border:0;color:var(--muted);font-weight:700;font-size:.82rem;padding:10px 2px;min-height:2.25rem}
+  .settings-toggle:hover{color:var(--text)}
+  .chart-skel{display:flex;align-items:flex-end;gap:6px;height:180px;padding:16px 8px}
+  .chart-skel span{flex:1;background:var(--card2);border-radius:4px;animation:skel 1.1s ease-in-out infinite alternate}
+  .chart-skel span:nth-child(1){height:38%}.chart-skel span:nth-child(2){height:55%;animation-delay:.1s}
+  .chart-skel span:nth-child(3){height:44%;animation-delay:.2s}.chart-skel span:nth-child(4){height:70%;animation-delay:.3s}
+  .chart-skel span:nth-child(5){height:60%;animation-delay:.4s}.chart-skel span:nth-child(6){height:82%;animation-delay:.5s}
+  .chart-skel span:nth-child(7){height:74%;animation-delay:.6s}.chart-skel span:nth-child(8){height:92%;animation-delay:.7s}
+  @keyframes skel{from{opacity:.45}to{opacity:1}}
+
+  /* Live Top tokens ranking board */
+  .rank-board{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;min-width:0}
+  .rank-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .rank-head h3{margin:0;font-size:1rem;font-weight:850}
+  .rank-head p{margin:3px 0 0;color:var(--muted);font-size:.74rem;line-height:1.4}
+  .rank-updated{text-align:right;color:var(--muted);font-size:.74rem;font-weight:700;white-space:nowrap}
+  .rank-updated b{display:block;color:var(--text);font-size:.8rem;margin-top:2px}
+  .rank-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:11px 0 8px}
+  .rank-sort{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .rank-sort button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 10px;font-size:.74rem;font-weight:800;min-height:28px}
+  .rank-sort button.active{background:var(--accent-soft);color:var(--accent)}
+  .rank-search{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 12px;font-size:.82rem;min-height:34px}
+  .rank-search:focus{outline:2px solid var(--focus, var(--accent));outline-offset:1px}
+  .rank-cols,.rank-row{display:grid;grid-template-columns:58px minmax(150px,1fr) 96px 78px 104px;gap:8px;align-items:center}
+  .rank-cols{padding:7px 8px;color:var(--muted);font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+  .rank-cols span:nth-child(3),.rank-cols span:nth-child(4),.rank-cols span:nth-child(5){text-align:right}
+  .rank-list{max-height:560px;overflow-y:auto;overscroll-behavior:contain}
+  .rank-row{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:7px 8px;min-height:42px}
+  .rank-row:hover,.rank-row:focus-visible{background:var(--card)}
+  .rank-row.active-pair{background:var(--accent-soft)}
+  .rank-num{display:flex;align-items:center;gap:5px;font-weight:850;font-size:.82rem;white-space:nowrap}
+  .rank-move{font-size:.66rem;font-weight:850;min-width:25px}
+  .rank-move.up{color:var(--green)} .rank-move.down{color:var(--red)} .rank-move.flat{color:var(--muted)}
+  .rank-token{display:flex;align-items:center;gap:8px;min-width:0}
+  .rank-token .tcircle{flex:none}
+  .rank-token b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank-token small{display:block;color:var(--muted);font-size:.68rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank-price,.rank-change,.rank-metric{text-align:right;font-weight:750;font-size:.79rem;white-space:nowrap}
+  .rank-change.up{color:var(--green)} .rank-change.down{color:var(--red)} .rank-change.flat{color:var(--muted)}
+  .rank-metric{color:var(--muted)}
+  .rank-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:.74rem}
+  .rank-more{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 13px;font-weight:800;min-height:34px}
+  .rank-more:disabled{opacity:.5;cursor:default}
+  .rank-refreshing{opacity:.72}
+  .rank-row.moved-up{animation:rankUpFlash 1.4s ease-out}
+  @keyframes rankUpFlash{0%{background:rgba(43,217,154,.22)}100%{background:transparent}}
+  @media(max-width:640px){
+    .rank-board{padding:11px;border-radius:14px}
+    .rank-cols,.rank-row{grid-template-columns:52px minmax(112px,1fr) 82px 68px;gap:6px}
+    .rank-cols span:nth-child(5),.rank-metric{display:none}
+    .rank-token small{max-width:112px}
+    .rank-list{max-height:480px}
+    .rank-updated{text-align:left}
+  }
+  /* Mobile overflow fix — Mica: "di APK nggak full" (2026-12-18) */
+  html,body{overflow-x:hidden;overflow-x:clip}
+  /* Touch targets: chips/buttons reach ~40px on touch devices */
+  @media(pointer:coarse){
+    .chip,.tf-chip,.tq-chip,.dseg,.lseg,.prow,.rank-row,.mrow,.pf-chip,.lo-cancel,.maxbtn,.copybtn,.xbtn,.btn-install{min-height:40px}
+    .tf-chip,.chip{padding-top:10px;padding-bottom:10px}
+    .flip{width:44px;height:44px}
+    .switch{width:52px;height:32px}
+  }
+  .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(32px,env(safe-area-inset-bottom))}
+  @media(max-width:480px){.wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(28px,env(safe-area-inset-bottom))}}
+  .layout>*,.col>*{min-width:0}
+  .card{max-width:100%;min-width:0}
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tab{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deploy-seg{max-width:100%;-webkit-overflow-scrolling:touch;scroll-padding:8px}
+  .chart-tfs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+  .chart-tfs>*{flex:none}
+  .trade-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bs-toggle{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .trow{grid-template-columns:64px 52px minmax(0,1fr) auto}
+  .rank-cols,.rank-row{grid-template-columns:58px minmax(0,1fr) 96px 78px 104px}
+  .rank-token{min-width:0}
+  .rank-token small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:640px){
+    .rank-cols,.rank-row{grid-template-columns:44px minmax(0,1fr) 78px 62px;gap:6px}
+    .rank-token small{max-width:100%}
+  }
+  p,li,.sub,.note,.empty,.faq-a,.official-banner,.walletbox{overflow-wrap:anywhere}
+  .rank-board,.trade-sub,.order-card{max-width:100%;min-width:0}
+  img,canvas,svg{max-width:100%}
+  .stats-strip,.pool-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row>*,.rate-row>*,.depth-row>*,.field-top>*,.checklist div>*,.set-row>*,.toggle>*,.lo-head>*{min-width:0;overflow-wrap:anywhere}
+  .otype button{min-width:0}
+  .trade-pair .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .head-right{max-width:100%}
+  .btn-wallet{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+  /* 2026-12-18 responsiveness + slow-link pass */
+  button,.tab,.tf-chip,.rank-row,.prow,.tq-chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:active,.tab:active,.tf-chip:active,.tq-chip:active{transform:scale(.97);filter:brightness(1.18)}
+  .rank-row:active,.prow:active{background:var(--accent-soft)}
+  .rank-row,.prow{content-visibility:auto;contain-intrinsic-size:auto 48px}
+  #bootBar{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.08);z-index:90;overflow:hidden}
+  #bootBar span{display:block;height:100%;width:40%;background:var(--green);animation:bootSlide 1.1s ease-in-out infinite}
+  #bootMsg{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;max-width:92vw;text-align:center;color:var(--muted,#9aa3ba);font-size:12px;background:rgba(10,15,13,.85);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 12px}
+  @keyframes bootSlide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+  #netPill{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#3a2b12;color:#ffd88a;border:1px solid #6b521f;padding:7px 14px;border-radius:999px;font-size:.78rem;font-weight:700;z-index:95;box-shadow:var(--shadow);white-space:nowrap}
+  .chart-wrap{position:relative}
+  .chart-updating canvas{opacity:.45;filter:saturate(.55)}
+  .chart-updating-badge{position:absolute;top:8px;right:8px;background:rgba(20,20,20,.88);color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:700;z-index:3}
+</style>
+</head>
+<body>
+<div id="bootBar" aria-hidden="true"><span></span></div>
+<div id="bootMsg" role="status">Loading MiawSwap… on slow connections the swap form appears first (about 37 KB), charts and tools follow.</div>
+<div id="netPill" class="hidden" role="status">Connection slow/offline — showing last data</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="miaw-cat" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#101010" stroke="#333333" stroke-width="1.5"/><path d="M11 7 L17.5 17.5 C20.5 15 27.5 15 30.5 17.5 L37 7 L38.5 21.5 C40.5 26 39.5 32.5 35.5 36 C31.5 39.5 16.5 39.5 12.5 36 C8.5 32.5 7.5 26 9.5 21.5 Z" fill="#000000" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/><ellipse cx="18.5" cy="26.5" rx="2.1" ry="3" fill="#2bd99a"/><ellipse cx="29.5" cy="26.5" rx="2.1" ry="3" fill="#2bd99a"/><path d="M22.6 31.5 L25.4 31.5 L24 33.4 Z" fill="#f2f2f2"/></symbol></defs></svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 48 48" role="img" aria-label="MiawSwap logo"><rect width="48" height="48" rx="11" fill="#101010" stroke="#333333" stroke-width="1.5"/><path d="M11 7 L17.5 17.5 C20.5 15 27.5 15 30.5 17.5 L37 7 L38.5 21.5 C40.5 26 39.5 32.5 35.5 36 C31.5 39.5 16.5 39.5 12.5 36 C8.5 32.5 7.5 26 9.5 21.5 Z" fill="#000000" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/><ellipse cx="18.5" cy="26.5" rx="2.1" ry="3" fill="#2bd99a"/><ellipse cx="29.5" cy="26.5" rx="2.1" ry="3" fill="#2bd99a"/><path d="M22.6 31.5 L25.4 31.5 L24 33.4 Z" fill="#f2f2f2"/></svg>
+      </div>
+      <div>
+        <h1>MiawSwap</h1>
+        <p>Swap, Liquidity &amp; Token Deploy · Solana Mainnet</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="pill"><span class="dot"></span>Live</span>
+      <span class="install-wrap" id="installWrap" hidden><button id="installBtn" class="btn-install" type="button">Install app</button><button id="installDismiss" class="btn-install-x" type="button" aria-label="Dismiss install prompt">✕</button></span>
+      <button id="connectBtn" class="btn-wallet" type="button">Connect Wallet</button>
+    </div>
+  </header>
+
+  <div class="official-banner" role="note"><span aria-hidden="true">🔒</span><span><b>Official MiawSwap site: miawswap.my.id</b> — never enter your seed phrase anywhere. This site will never ask for it. Bookmark this address and beware of look-alike sites.</span></div>
+
+  <div class="layout trade-mode" id="mainLayout">
+    <div class="col">
+      <div id="walletBox" class="walletbox">
+        <span id="walletText">Wallet not connected. Quotes are visible without a wallet.</span>
+        <div id="walletDetail" class="usd"></div>
+      </div>
+
+      <section class="card" id="tradeCard">
+        <div class="tabs" role="tablist">
+          <button id="tabTrade" class="tab active" type="button">Trade</button>
+          <button id="tabSwap" class="tab" type="button">Swap</button>
+          <button id="tabLiq" class="tab" type="button">Liquidity</button>
+          <button id="tabDeploy" class="tab" type="button">Deploy Token</button>
+        </div>
+
+        
+        <!-- TRADE (exchange view) -->
+        <div id="panelTrade">
+          <div class="trade-top">
+            <span class="trade-brand" aria-hidden="true"><svg class="catmark"><use href="#miaw-cat"/></svg></span>
+            <div class="trade-pair">
+              <button id="tradeTokenBtn" class="tokbtn" type="button" aria-label="Select trading pair token"><span class="tcircle" style="background:#3a3a3a">SOL</span><span>SOL</span><span class="caret">▾</span></button>
+              <span class="pname" id="tradePairName">SOL / USDC</span>
+            </div>
+            <div class="chiprow" style="margin:0" role="group" aria-label="Quote currency">
+              <button class="chip mchip tq-chip active" data-q="USDC" type="button">/ USDC</button>
+              <button class="chip mchip tq-chip" data-q="SOL" type="button">/ SOL</button>
+            </div>
+          </div>
+
+          <div class="trade-stats">
+            <div class="tstat main"><div class="tl">Price</div><div class="tv" id="tsPrice">—</div></div>
+            <div class="tstat"><div class="tl">24h</div><div class="tv" id="tsChange">—</div></div>
+            <div class="tstat"><div class="tl">Volume 24h</div><div class="tv" id="tsVol">—</div></div>
+            <div class="tstat"><div class="tl">Liquidity</div><div class="tv" id="tsLiq">—</div></div>
+            <div class="tstat"><div class="tl">Mkt cap</div><div class="tv" id="tsMcap">—</div></div>
+          </div>
+          <details class="mini-details" id="tradeDetails">
+            <summary>Details</summary>
+            <div class="rows" style="margin-top:8px">
+              <div class="row"><span>24h high / low</span><b id="tsHiLo">—</b></div>
+              <div class="row"><span>Pool</span><b id="tsPool">—</b></div>
+              <div class="row"><span>Pool type</span><b id="tsPoolType">—</b></div>
+              <div class="row"><span>Pool fee</span><b id="tsPoolFee">—</b></div>
+              <div class="row"><span>LP locked</span><b id="tsLpLocked">—</b></div>
+              <div class="row"><span>Updated</span><b id="tsUpdated">—</b></div>
+            </div>
+          </details>
+
+          <details class="collapse-sec hidden" id="pfWrap">
+            <summary>Your portfolio · <span id="pfTotal">—</span></summary>
+            <div class="pf-strip" id="pfStrip"></div>
+          </details>
+
+          <div class="trade-grid">
+            <div class="trade-chart">
+              <div class="chart-tfs" id="tradeTfs"></div>
+              <div class="chart-wrap" id="tradeChartWrap"><p class="chart-msg brand-msg"><svg class="catmark" aria-hidden="true"><use href="#miaw-cat"/></svg><span>Loading chart…</span></p></div>
+            </div>
+
+            <div class="order-card" id="orderCard">
+              <div class="bs-toggle" role="group" aria-label="Order side">
+                <button id="ordBuyBtn" class="buy-on" type="button">Buy</button>
+                <button id="ordSellBtn" type="button">Sell</button>
+              </div>
+              <div class="otype" role="group" aria-label="Order type">
+                <button id="otypeMarket" class="active" type="button">Market</button>
+                <button id="otypeLimit" type="button">Limit</button>
+              </div>
+
+              <div id="marketOrderBox">
+                <p class="flabel" id="ordAmtLabel" style="margin-top:12px">You pay (USDC)</p>
+                <div class="field" style="padding:12px 14px">
+                  <input id="ordAmount" class="amount" inputmode="decimal" placeholder="0.0" value="10" aria-label="Order amount" style="font-size:1.3rem">
+                  <div class="usd" id="ordAvail">Connect wallet to see your balance</div>
+                </div>
+                <div class="chiprow" id="ordChips"></div>
+                <div class="rows">
+                  <div class="row"><span>You receive (est.)</span><b id="ordReceive">—</b></div>
+                  <div class="row"><span>Price impact</span><b id="ordImpact">—</b></div>
+                  <div class="row"><span>Platform fee (0.2%)</span><b id="ordFee">0.2%</b></div>
+                  <div class="row"><span>Pool-fee share (10%)</span><b id="ordPoolShare">—</b></div>
+                  <div class="row"><span>Total platform fees</span><b id="ordFeeTotal">—</b></div>
+                  <div class="row"><span>Minimum received</span><b id="ordMin">—</b></div>
+                </div>
+                <button id="ordExecBtn" class="big-trade buy" type="button" disabled>Buy SOL</button>
+                <p class="note">Market orders execute instantly at the best route across all pools. You review a confirmation before signing — nothing leaves your wallet until you approve.</p>
+              </div>
+
+              <div id="limitOrderBox" class="hidden">
+                <p class="flabel" style="margin-top:12px" id="loPriceLabel">Limit price (USDC per SOL)</p>
+                <input id="loPrice" class="dinput" inputmode="decimal" placeholder="0.0" aria-label="Limit price">
+                <p class="flabel" style="margin-top:12px" id="loAmtLabel">Amount (SOL)</p>
+                <input id="loAmount" class="dinput" inputmode="decimal" placeholder="0.0" aria-label="Limit order amount">
+                <div class="chiprow" id="loChips"></div>
+                <p class="flabel" style="margin-top:12px">Expires</p>
+                <select id="loExpiry" class="dselect" aria-label="Limit order expiry">
+                  <option value="86400">1 day</option>
+                  <option value="604800" selected>7 days</option>
+                  <option value="2592000">30 days</option>
+                  <option value="0">No expiry</option>
+                </select>
+                <div class="rows">
+                  <div class="row"><span>Total</span><b id="loTotal">—</b></div>
+                  <div class="row"><span>Current price</span><b id="loMarket">—</b></div>
+                  <div class="row"><span>Distance</span><b id="loDistance">—</b></div>
+                  <div class="row"><span>Platform fee (0.2% on fill)</span><b id="loFee">—</b></div>
+                  <div class="row"><span>Fill fee (0.1% on fill)</span><b id="loJupFee">—</b></div>
+                  <div class="row"><span>Est. received at limit</span><b id="loNet">—</b></div>
+                </div>
+                <button id="loPlaceBtn" class="big-trade buy" type="button">Place Limit Buy</button>
+                <p class="note">Limit orders use an on-chain limit-order program: your funds move into an on-chain order account controlled by the program (this site never holds them) and the order fills automatically when the market reaches your price. Cancel anytime to get the unfilled funds back. A small rent deposit (~0.002–0.01 SOL) is refunded when the order closes. When an order fills, a 0.2% platform fee and a 0.1% fill fee (0.03% for stable pairs) are deducted from the amount you receive. The first limit order for a token includes a one-time fee-setup rent (~0.002–0.005 SOL).</p>
+                <div id="loList"></div>
+              </div>
+
+              <div id="tradeStatus" class="status">Pick a pair, enter an amount, then Buy or Sell — everything happens right here.</div>
+            </div>
+          </div>
+
+          <section class="rank-board" id="rankBoard" aria-label="Top tokens ranking">
+            <div class="rank-head">
+              <div>
+                <h3><svg class="catmark catmark-sm" aria-hidden="true"><use href="#miaw-cat"/></svg>Top tokens</h3>
+                <p>Live rankings auto-refresh every 60 seconds. Tap a token to open its pair.</p>
+              </div>
+              <div class="rank-updated"><span id="rankStatus">Waiting to load…</span><b id="rankUpdated">Updated —</b></div>
+            </div>
+            <div class="rank-controls">
+              <div class="rank-sort" role="group" aria-label="Ranking sort">
+                <button id="rankSortMcap" class="active" type="button">Market Cap</button>
+                <button id="rankSortVolume" type="button">Volume 24h</button>
+              </div>
+              <input id="rankSearch" class="rank-search" type="search" placeholder="Search symbol, name or mint…" aria-label="Search ranked tokens">
+            </div>
+            <div class="rank-cols" aria-hidden="true"><span>#</span><span>Token</span><span>Price</span><span>24h</span><span id="rankMetricHead">Mkt cap</span></div>
+            <div class="rank-list" id="rankList"><p class="chart-msg brand-msg"><svg class="catmark" aria-hidden="true"><use href="#miaw-cat"/></svg><span>Rankings will load when Trade opens.</span></p></div>
+            <div class="rank-foot">
+              <span id="rankCount">Top 1,500 live rankings</span>
+              <button id="rankMore" class="rank-more" type="button" disabled>Show more</button>
+            </div>
+          </section>
+
+          <div class="trade-bottom">
+            <details class="trade-sub collapse-sec" id="tradesSec">
+              <summary>Recent trades</summary>
+              <div class="trades-scroll" id="tradeTrades"><p class="chart-msg brand-msg"><svg class="catmark" aria-hidden="true"><use href="#miaw-cat"/></svg><span>Loading trades…</span></p></div>
+            </details>
+            <details class="trade-sub collapse-sec" id="activitySec">
+              <summary>Activity — your recent transactions</summary>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <button id="activityRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh activity</button>
+                <button id="activityMoreBtn" class="btn-ghost btn-inline hidden" type="button">Load more</button>
+              </div>
+              <div id="activityList"><p class="chart-msg brand-msg"><svg class="catmark" aria-hidden="true"><use href="#miaw-cat"/></svg><span>Connect wallet to see your activity.</span></p></div>
+            </details>
+          </div>
+        </div>
+
+<!-- SWAP -->
+        <div id="panelSwap" class="hidden">
+          <div class="field">
+            <p class="flabel" style="display:flex;justify-content:space-between;align-items:center">You sell <span style="display:inline-flex;gap:8px;align-items:center"><span id="inBal" style="font-weight:500"></span><button id="maxBtn" class="maxbtn" type="button" title="Use your full balance (when selling SOL, keeps only account rent if needed + network/priority fee buffers)">Max</button></span></p>
+            <div class="field-top">
+              <div style="flex:1;min-width:0">
+                <input id="inAmount" class="amount" inputmode="decimal" placeholder="0.0" value="1" aria-label="Amount you sell">
+                <div id="inUsd" class="usd">≈ —</div>
+              </div>
+              <button id="inTokenBtn" class="tokbtn" type="button" aria-label="Select token you sell"><span class="tcircle" style="background:#3a3a3a">SOL</span><span>SOL</span><span class="caret">▾</span></button>
+            </div>
+          </div>
+
+          <div class="flip-wrap"><button id="flipBtn" class="flip" type="button" title="Flip direction">⇅</button></div>
+
+          <div class="field">
+            <p class="flabel">You receive (estimated)</p>
+            <div class="field-top">
+              <div style="flex:1;min-width:0">
+                <div id="outAmount" class="out-amt">—</div>
+                <div id="outUsd" class="usd">Loading quote…</div>
+              </div>
+              <button id="outTokenBtn" class="tokbtn" type="button" aria-label="Select token you receive"><span class="tcircle" style="background:#2775ca">USD</span><span>USDC</span><span class="caret">▾</span></button>
+            </div>
+          </div>
+
+          <div class="rate-row"><span id="rateText">—</span><span class="route" id="routeText">—</span></div>
+
+          <button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false">⚙ Settings · <span id="settingsSummary">Slippage 0.5%</span></button>
+          <div class="settings hidden" id="settingsBody">
+            <h3>Swap settings</h3>
+            <p class="slip-label">Max price impact</p>
+            <div class="slip">
+              <button class="chip impact-chip" data-pct="0.5" type="button">0.5%</button>
+              <button class="chip impact-chip" data-pct="1" type="button">1%</button>
+              <button class="chip impact-chip" data-pct="3" type="button">3%</button>
+              <button class="chip impact-chip" data-pct="5" type="button">5%</button>
+              <button class="chip impact-chip active" data-pct="10" type="button">10%</button>
+              <input id="impactCustom" class="chip-input" inputmode="decimal" placeholder="Custom %">
+            </div>
+            <p class="slip-label">Slippage tolerance</p>
+            <div class="slip">
+              <button class="chip slip-chip" data-bps="10" type="button">0.1%</button>
+              <button class="chip slip-chip active" data-bps="50" type="button">0.5%</button>
+              <button class="chip slip-chip" data-bps="100" type="button">1%</button>
+              <input id="slipCustom" class="chip-input" inputmode="decimal" placeholder="Custom %">
+            </div>
+            <p class="slip-label">Route options</p>
+            <label class="set-row"><span>Direct routes only<small>Single-pool routes — fewer hops, sometimes less output</small></span><input type="checkbox" id="optDirect"></label>
+            <label class="set-row"><span>Restrict intermediate tokens<small>Only well-known tokens in multi-hop routes (recommended)</small></span><input type="checkbox" id="optRestrict" checked></label>
+            <label class="set-row"><span>Max route accounts<small>Lower can reduce transaction size and priority fees</small></span><select id="optMaxAccounts" class="set-select"><option value="16">16</option><option value="32">32</option><option value="64" selected>64</option></select></label>
+            <p class="note">Price impact comes from your trade size vs pool depth — smaller trades or deeper pools reduce it.</p>
+          </div>
+
+          <div class="rows hidden" id="quoteRows">
+            <div class="row"><span>Minimum received</span><b id="minText">—</b></div>
+            <div class="row"><span>Price impact</span><b id="impactText">—</b></div>
+            <div class="row"><span>Platform fee (0.2%)</span><b id="platformFeeText">0.2%</b></div>
+            <div class="row"><span>Pool-fee share (10%)</span><b id="poolFeeShareText">—</b></div>
+            <div class="row"><span>Total platform fees</span><b id="platformFeeTotalText">—</b></div>
+          </div>
+          <details class="mini-details hidden" id="quoteDetails">
+            <summary>Details</summary>
+            <div class="rows" style="margin-top:8px">
+              <div class="row"><span>Your max price impact</span><b id="maxImpactText">10%</b></div>
+              <div class="row"><span>Pool / route fee</span><b id="poolFeeText">Included in the quote</b></div>
+              <div class="row"><span>Network fee</span><b>~0.000005 SOL / transaction*</b></div>
+              <div class="row"><span>Quote updated</span><b id="quoteTime">—</b></div>
+            </div>
+          </details>
+
+          <button id="swapBtn" class="btn-cta" type="button" style="margin-top:16px" disabled>Swap Now</button>
+          <div id="swapStatus" class="status">Enter an amount to see a live quote. Connect your wallet only when you are ready to swap.</div>
+          <p class="note">*Network fee is paid from your wallet when the transaction is sent. Priority fees may add cost when the network is busy. Quotes auto-refresh every ~15 seconds. This site never holds your keys or funds — every transaction is signed in your own wallet.</p>
+        </div>
+
+        <!-- LIQUIDITY -->
+        <div id="panelLiq" class="hidden">
+          <div class="deploy-seg" role="tablist" aria-label="Liquidity menu">
+            <button class="dseg active" type="button" data-lseg="pools" role="tab" aria-selected="true">Pools</button>
+            <button class="dseg" type="button" data-lseg="create" role="tab" aria-selected="false">Create Pool</button>
+            <button class="dseg" type="button" data-lseg="myliq" role="tab" aria-selected="false">My Liquidity</button>
+            <button class="dseg lock-seg" type="button" data-lseg="lock" role="tab" aria-selected="false">🔒 Lock Liquidity</button>
+          </div>
+
+          <div id="liqPoolsSection" class="liq-section">
+          <h2>Pools</h2>
+          <p class="sub">Browse live pools for tracked pairs — price, liquidity, fee tier and locked LP at a glance. Tap a pool for details, then add or remove liquidity.</p>
+          <div class="stats-strip">
+            <div class="stat-box"><div class="sl">Tokens listed</div><div class="sv" id="statTokens">—</div></div>
+            <div class="stat-box"><div class="sl">Pools tracked</div><div class="sv" id="statPools">—</div></div>
+            <div class="stat-box"><div class="sl">Swap platform fee</div><div class="sv">0.2% + 10% of pool fee</div></div>
+            <div class="stat-box"><div class="sl">Pool creation from</div><div class="sv">≈0.015 SOL</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="poolsRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh pools</button>
+            <button id="poolsCreateBtn" class="btn-ghost btn-inline" type="button">Create a new pool</button>
+          </div>
+          <div id="poolsStatus" class="status">Loading pools…</div>
+          <div id="poolsList"></div>
+          <div id="poolDetail"></div>
+          </div>
+
+          <div id="liqCreateSection" class="liq-section hidden">
+          <h2>Create Pool</h2>
+          <p class="sub">Create a new pool, or add liquidity to an existing one — pick a pair and amount. If a pool already exists you deposit into it; if not, your first deposit creates it.</p>
+          <div class="field">
+            <p class="flabel" style="display:flex;justify-content:space-between;align-items:center">Token A <button id="liqMaxBtnA" class="maxbtn" type="button" title="Use the maximum depositable amount (for SOL, keeps rent + network/priority fee buffers)">Max</button></p>
+            <div class="field-top">
+              <div style="flex:1;min-width:0">
+                <input id="liqAmountA" class="amount" inputmode="decimal" placeholder="0.0" value="1" aria-label="Token A amount">
+                <div id="liqUsdA" class="usd">≈ —</div>
+                <div id="liqMaxTextA" class="usd">Connect wallet to see your max</div>
+              </div>
+              <button id="liqTokenABtn" class="tokbtn" type="button" aria-label="Select token A"><span class="tcircle" style="background:#3a3a3a">SOL</span><span>SOL</span><span class="caret">▾</span></button>
+            </div>
+          </div>
+
+          <div class="flip-wrap"><span class="flip" aria-hidden="true">+</span></div>
+
+          <div class="field">
+            <p class="flabel" style="display:flex;justify-content:space-between;align-items:center">Token B (auto ratio) <button id="liqMaxBtnB" class="maxbtn" type="button" title="Deposit the maximum this side allows (Token A follows the pool ratio)">Max</button></p>
+            <div class="field-top">
+              <div style="flex:1;min-width:0">
+                <div id="liqAmountB" class="out-amt">—</div>
+                <div id="liqUsdB" class="usd">Loading price ratio…</div>
+                <div id="liqMaxTextB" class="usd">Connect wallet to see your max</div>
+              </div>
+              <button id="liqTokenBBtn" class="tokbtn" type="button" aria-label="Select token B"><span class="tcircle" style="background:#2775ca">USD</span><span>USDC</span><span class="caret">▾</span></button>
+            </div>
+            <div id="liqBManualWrap" class="hidden" style="margin-top:10px">
+              <p class="flabel">Token B amount (sets the new pool's initial price)</p>
+              <input id="liqAmountBInput" class="amount" inputmode="decimal" placeholder="0.0" aria-label="Token B amount for new pool" style="margin-top:6px">
+              <p class="note" style="margin-top:6px">Prefilled from the live market price when available. For a brand-new token with no market yet, enter the amount that sets your starting price.</p>
+            </div>
+          </div>
+
+          <div class="rate-row"><span id="liqRatio">—</span></div>
+
+          <div id="liqPoolCard" class="rows" style="margin-top:16px">
+            <div class="row"><span id="liqPoolVenueLabel">Best pool</span><b id="liqPoolState">Looking up pool…</b></div>
+            <div class="row"><span>Pool TVL</span><b id="liqPoolTvl">—</b></div>
+            <div class="row"><span>Pool fee tier</span><b id="liqPoolFee">—</b></div>
+            <div class="row"><span>Pool price</span><b id="liqPoolPrice">—</b></div>
+          </div>
+
+          <div id="liqVenueWrap" class="hidden" style="margin-top:14px">
+            <p class="flabel">Pool venue — where your new pool is created</p>
+            <div class="venue-cards">
+              <button class="venue-card active" id="venueOrcaBtn" type="button">
+                <div class="vname">Cheapest pool</div>
+                <div class="vcost" id="venueOrcaCost">Create + first deposit ≈ 0.015 SOL (rent only, no protocol fee)</div>
+                <div class="vsave" id="venueOrcaSave">Save ≈ 0.176 SOL vs standard pool</div>
+              </button>
+              <button class="venue-card" id="venueCpmmBtn" type="button">
+                <div class="vname">Standard pool</div>
+                <div class="vcost">Create + first deposit ≈ 0.19 SOL (0.15 SOL fee + ~0.04 rent)</div>
+              </button>
+            </div>
+            <p class="note" style="margin-top:8px">Either way your token is tradeable here: swaps route across all pools and pick the best price.</p>
+          </div>
+
+          <div id="liqFeeTierWrap" class="hidden" style="margin-top:14px">
+            <p class="flabel">New pool fee tier (swap fee paid to LPs)</p>
+            <div id="liqFeeChipsCpmm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button class="chip liqfee-chip" data-rate="300" type="button">0.03%</button>
+              <button class="chip liqfee-chip active" data-rate="2500" type="button">0.25%</button>
+              <button class="chip liqfee-chip" data-rate="5000" type="button">0.5%</button>
+              <button class="chip liqfee-chip" data-rate="10000" type="button">1%</button>
+            </div>
+            <div id="liqFeeChipsOrca" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button class="chip orcafe-chip" data-spacing="8" type="button">0.08%</button>
+              <button class="chip orcafe-chip active" data-spacing="64" type="button">0.30%</button>
+              <button class="chip orcafe-chip" data-spacing="128" type="button">1%</button>
+              <button class="chip orcafe-chip" data-spacing="256" type="button">2%</button>
+              <button class="chip orcafe-chip" data-spacing="32896" type="button">Splash 1%</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <p class="flabel">Deposit slippage tolerance</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+              <button class="chip liqslip-chip" data-bps="50" type="button">0.5%</button>
+              <button class="chip liqslip-chip active" data-bps="100" type="button">1%</button>
+              <button class="chip liqslip-chip" data-bps="300" type="button">3%</button>
+              <input id="liqSlipCustom" class="chip-input" inputmode="decimal" placeholder="Custom %" aria-label="Custom liquidity slippage percent">
+            </div>
+          </div>
+
+          <div class="rows">
+            <div class="row"><span>Estimated total deposit</span><b id="liqTotal">—</b></div>
+            <div class="row"><span>Estimated pool share</span><b id="liqShare">—</b></div>
+            <div class="row"><span>Estimated LP tokens received</span><b id="liqLp">—</b></div>
+            <div class="row"><span>Network fee</span><b>~0.000005 SOL / transaction</b></div>
+            <div class="row"><span>Token account rent (if new)</span><b>~0.00075 SOL per account (refundable)</b></div>
+            <div class="row hidden" id="liqCreateFeeRow"><span>Pool creation cost</span><b id="liqCreateFeeVal">≈ 0.015 SOL (rent only)</b></div>
+            <div class="row hidden" id="liqSaveRow"><span>You save vs standard pool (0.19 SOL)</span><b id="liqSaveVal" style="color:var(--accent2)">≈ 0.176 SOL</b></div>
+            <div class="row"><span>Platform fee</span><b>None on liquidity (0.2% + 10% of pool fee on swaps)</b></div>
+          </div>
+          <p class="note">Add liquidity directly here — no need to leave this site. Your tokens go into the pool contract on-chain and your LP position lands in your own wallet; this site never holds your funds or keys. Swaps route across all pools, so your token trades at the best available price. Liquidity providers earn a share of swap fees (the pool fee tier) and carry impermanent-loss risk.</p>
+
+          <button id="liqDirectBtn" class="btn-cta" type="button" style="margin-top:14px">Add Liquidity</button>
+
+          <div id="liqStatus" class="status">Pick a pair and amount. The Token B amount follows the pool ratio (or the live market price for a new pool).</div>
+          </div>
+
+          <div id="liqMySection" class="liq-section hidden">
+          <h2>My Liquidity</h2>
+          <p class="sub">Your on-chain positions read from your wallet — LP tokens and position NFTs. Add more, withdraw, or lock LP tokens from here.</p>
+          <button id="lpRefreshBtn" class="btn-ghost" type="button" style="margin-top:8px">Load My Positions</button>
+          <div id="lpPositions"></div>
+
+          <h3 style="margin:22px 0 4px;font-size:1rem;font-weight:800">Local Notes</h3>
+          <p class="note" style="margin-top:0">Optional notes saved in this browser only.</p>
+          <button id="recordPosBtn" class="btn-ghost" type="button" style="margin-top:8px">Record This Pair in My Notes</button>
+          <div id="posList"></div>
+          </div>
+
+          <div id="liqLockSection" class="liq-section hidden">
+          <h2>🔒 Lock Liquidity</h2>
+          <p class="sub">Lock standard-pool LP tokens so the liquidity cannot be withdrawn. <b>Permanent</b> sends LP tokens to the incinerator forever. <b>Timed</b> locks them in an on-chain escrow until a date you choose (7, 30, or 365 days, or custom) — nobody can withdraw or cancel before then, and you claim them back here after the unlock date.</p>
+          <div class="burn-card">
+            <label class="dlabel" for="lockPositionSelect" style="margin-top:0">Your standard-pool LP position</label>
+            <select id="lockPositionSelect" class="dselect"><option value="">Connect wallet to load your LP positions</option></select>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button id="lockRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh positions</button>
+            </div>
+            <div id="lockSummary"></div>
+            <label class="dlabel">Lock type</label>
+            <div class="deploy-seg" role="tablist" aria-label="Lock type" style="margin-bottom:4px">
+              <button class="dseg active" type="button" data-locktype="permanent" role="tab" aria-selected="true">Permanent</button>
+              <button class="dseg" type="button" data-locktype="timed" role="tab" aria-selected="false">Timed</button>
+            </div>
+            <div id="lockTimedBox" class="hidden">
+              <label class="dlabel">Lock duration</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="chip lock-days-chip active" type="button" data-days="7">7 days</button>
+                <button class="chip lock-days-chip" type="button" data-days="30">30 days</button>
+                <button class="chip lock-days-chip" type="button" data-days="365">365 days</button>
+                <button class="chip lock-days-chip" type="button" data-days="custom">Custom</button>
+              </div>
+              <div id="lockCustomBox" class="hidden" style="margin-top:10px">
+                <label class="dlabel" for="lockCustomDate" style="margin-top:0">Unlock date &amp; time (your local time)</label>
+                <input id="lockCustomDate" class="dinput" type="datetime-local">
+              </div>
+              <div id="lockUnlockInfo" class="note" style="margin-top:10px"></div>
+            </div>
+            <label class="dlabel" for="lockAmount">LP amount to lock</label>
+            <input id="lockAmount" class="dinput" type="text" inputmode="decimal" placeholder="0.0">
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <button class="chip lock-pct-chip" type="button" data-pct="25">25%</button>
+              <button class="chip lock-pct-chip" type="button" data-pct="50">50%</button>
+              <button class="chip lock-pct-chip" type="button" data-pct="75">75%</button>
+              <button class="chip lock-pct-chip" type="button" data-pct="100">Max</button>
+            </div>
+            <div class="rows" id="lockCalc"></div>
+            <p class="note" id="lockWarnNote" style="color:var(--red)"><b>Locking is permanent and cannot be undone.</b> Locked LP tokens go to the incinerator address <span class="mono">1nc1nerator11111111111111111111111111111111</span> and can never be recovered or used to withdraw. Only lock liquidity you intend to leave in the pool forever.</p>
+            <button id="lockBtn" class="btn-lock" type="button" disabled>🔒 Lock LP Tokens</button>
+            <div id="lockStatus" class="status">Connect your wallet to load your LP positions.</div>
+            <div id="lockResult"></div>
+          </div>
+          <div class="burn-card" style="margin-top:12px">
+            <h3 style="margin:0 0 6px;font-size:.95rem;font-weight:800">My Timed Locks</h3>
+            <p class="note" style="margin-top:0">Timed locks held in on-chain escrows for your wallet. After the unlock date, claim your LP tokens back here — claiming costs only the Solana network fee (≈0.000005 SOL).</p>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button id="myLocksRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh my locks</button>
+            </div>
+            <div id="myLocksStatus" class="status">Connect your wallet to see your timed locks.</div>
+            <div id="myLocksList"></div>
+          </div>
+          <div class="burn-card" style="margin-top:12px">
+            <h3 style="margin:0 0 6px;font-size:.95rem;font-weight:800">Cheapest-pool positions</h3>
+            <p class="note" style="margin-top:0">Cheapest-pool positions are held as NFTs, not LP tokens. Locking by burning the position NFT is <b>not offered</b> here: it would trap the liquidity forever with no way to collect earned fees. To exit a cheapest-pool position, use <b>Close 100%</b> in My Liquidity — that returns your tokens plus fees and refunds the position rent.</p>
+          </div>
+          </div>
+        </div>
+
+        <!-- DEPLOY TOKEN -->
+        <div id="panelDeploy" class="hidden">
+          <div id="deployLoadState" class="status hidden" role="status"></div>
+          <div class="deploy-seg" role="tablist" aria-label="Deploy Token menu">
+            <button class="dseg active" type="button" data-dseg="create" role="tab" aria-selected="true">Create Token</button>
+            <button class="dseg burn-seg" type="button" data-dseg="burn" role="tab" aria-selected="false">🔥 Burn</button>
+            <button class="dseg" type="button" data-dseg="mint" role="tab" aria-selected="false">Mint More</button>
+            <button class="dseg" type="button" data-dseg="revoke" role="tab" aria-selected="false">Revoke Authority</button>
+            <button class="dseg" type="button" data-dseg="check" role="tab" aria-selected="false">Check Token</button>
+            <button class="dseg" type="button" data-dseg="mytokens" role="tab" aria-selected="false">My Tokens</button>
+          </div>
+
+          <div id="deployCreateSection" class="deploy-section">
+          <h2>Create your token</h2>
+          <p class="sub">Classic SPL token with full metadata stored permanently, so wallets and explorers show your name and logo correctly — no "unknown token".</p>
+
+          <label class="dlabel" for="tName">Token name *</label>
+          <input id="tName" class="dinput" type="text" maxlength="32" placeholder="e.g. Mica Coin">
+          <div class="grid2">
+            <div>
+              <label class="dlabel" for="tSymbol">Symbol *</label>
+              <input id="tSymbol" class="dinput" type="text" maxlength="10" placeholder="e.g. MICA" style="text-transform:uppercase">
+            </div>
+            <div>
+              <label class="dlabel" for="tDecimals">Decimals</label>
+              <select id="tDecimals" class="dselect">
+                <option value="0">0</option><option value="2">2</option><option value="6" selected>6 (recommended)</option><option value="9">9</option>
+              </select>
+            </div>
+          </div>
+          <label class="dlabel" for="tDesc">Description</label>
+          <textarea id="tDesc" class="dtextarea" maxlength="500" placeholder="What is your token about?"></textarea>
+
+          <label class="dlabel" for="tImageFile">Token image (PNG/JPG/WebP, max 1 MB)</label>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <input id="tImageFile" class="dinput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="flex:1;min-width:200px">
+            <img id="imgPreview" class="imgprev" alt="Token image preview">
+          </div>
+          <label class="dlabel" for="tImageUrl">…or image URL</label>
+          <input id="tImageUrl" class="dinput" type="url" placeholder="https://… (used if no file chosen)">
+
+          <label class="dlabel" for="tSupply">Total supply *</label>
+          <input id="tSupply" class="dinput" type="text" inputmode="decimal" placeholder="e.g. 1000000000" value="1000000000">
+
+          <div class="grid2">
+            <div><label class="dlabel" for="tWebsite">Website (optional)</label><input id="tWebsite" class="dinput" type="url" placeholder="https://…"></div>
+            <div><label class="dlabel" for="tTwitter">Twitter / X (optional)</label><input id="tTwitter" class="dinput" type="url" placeholder="https://x.com/…"></div>
+          </div>
+          <label class="dlabel" for="tTelegram">Telegram (optional)</label>
+          <input id="tTelegram" class="dinput" type="url" placeholder="https://t.me/…">
+
+          <label class="dlabel" for="tMetaUri">Metadata URI (optional fallback)</label>
+          <input id="tMetaUri" class="dinput" type="url" placeholder="Paste an existing metadata JSON URI to skip upload">
+          <p class="note">Leave empty to store image + metadata permanently (standard mode). Paste a URI only if you already host your metadata JSON.</p>
+
+          <div class="toggle">
+            <div><b>Revoke mint authority</b><p>Supply is locked forever — nobody can mint more. Removes the "mint authority active" warning in wallets.</p></div>
+            <span class="switch"><input id="optRevokeMint" type="checkbox" checked><i></i></span>
+          </div>
+          <div class="toggle">
+            <div><b>Revoke freeze authority</b><p>Nobody can freeze holders' accounts. Removes the freeze-authority warning.</p></div>
+            <span class="switch"><input id="optRevokeFreeze" type="checkbox" checked><i></i></span>
+          </div>
+          <div class="toggle">
+            <div><b>Immutable metadata</b><p>Name, symbol and logo can never be changed after creation. Turn off only if you may need to update metadata later.</p></div>
+            <span class="switch"><input id="optImmutable" type="checkbox" checked><i></i></span>
+          </div>
+
+          <div class="rows">
+            <div class="row"><span>Mint account rent</span><b id="costMint">~0.0015 SOL</b></div>
+            <div class="row"><span>Metadata account rent</span><b id="costMeta">~0.006 SOL</b></div>
+            <div class="row"><span>Token account (ATA) rent</span><b id="costAta">~0.00075 SOL</b></div>
+            <div class="row"><span>Permanent metadata storage (image + JSON)</span><b id="costUpload">~0.001–0.005 SOL</b></div>
+            <div class="row"><span>Network fees</span><b>~0.000005 SOL / tx</b></div>
+            <div class="row"><span>Service fee</span><b id="costService">0.03 SOL</b></div>
+            <div class="row"><span><b style="color:var(--text)">Estimated total</b></span><b id="costTotal">~0.04–0.05 SOL</b></div>
+          </div>
+
+          <button id="createBtn" class="btn-cta" type="button" style="margin-top:16px">Create Token</button>
+          <div id="createStatus" class="status">Fill the form and connect your wallet. You will review a confirmation with the full cost breakdown before signing.</div>
+          <div id="createSteps" class="dsteps"></div>
+          <div id="createResult"></div>
+          </div>
+
+          <div id="deployBurnSection" class="deploy-section hidden">
+          <h2>🔥 Burn Token</h2>
+          <p class="sub">Permanently destroy tokens from your wallet and reduce their total supply. Works on any token you hold — including tokens you created here.</p>
+          <div class="burn-card">
+            <label class="dlabel" for="burnTokenSelect" style="margin-top:0">Token to burn</label>
+            <select id="burnTokenSelect" class="dselect"><option value="">Connect wallet to load your tokens</option></select>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button id="burnRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh my tokens</button>
+            </div>
+            <label class="dlabel" for="burnMintInput">…or paste a mint address</label>
+            <div style="display:flex;gap:8px">
+              <input id="burnMintInput" class="dinput" type="text" placeholder="Mint address…" style="flex:1;min-width:0">
+              <button id="burnLoadMintBtn" class="btn-ghost btn-inline" type="button">Load token</button>
+            </div>
+            <div id="burnTokenSummary"></div>
+            <label class="dlabel" for="burnAmount">Amount to burn (<span id="burnAmtSymbol">—</span>)</label>
+            <input id="burnAmount" class="dinput" type="text" inputmode="decimal" placeholder="0.0">
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <button class="chip burn-pct-chip" type="button" data-pct="25">25%</button>
+              <button class="chip burn-pct-chip" type="button" data-pct="50">50%</button>
+              <button class="chip burn-pct-chip" type="button" data-pct="75">75%</button>
+              <button class="chip burn-pct-chip" type="button" data-pct="100">Max</button>
+            </div>
+            <div class="rows" id="burnSummary"></div>
+            <p class="note" style="color:var(--red)"><b>Burning is permanent.</b> Burned tokens are destroyed forever and can never be recovered.</p>
+            <button id="burnBtn" class="btn-burn" type="button" disabled>🔥 Burn Token</button>
+            <div id="burnStatus" class="status">Connect your wallet to burn tokens you hold.</div>
+            <div id="burnResult"></div>
+          </div>
+          </div>
+
+          <div id="deployMintSection" class="deploy-section hidden">
+          <h2>Mint More</h2>
+          <p class="sub">Create additional supply for a token whose mint authority your wallet still holds. New tokens are minted straight to your wallet.</p>
+          <div class="burn-card">
+            <label class="dlabel" for="mintTokenSelect" style="margin-top:0">Token to mint</label>
+            <select id="mintTokenSelect" class="dselect"><option value="">Connect wallet to load your tokens</option></select>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button id="mintRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh my tokens</button>
+            </div>
+            <label class="dlabel" for="mintMintInput">…or paste a mint address</label>
+            <div style="display:flex;gap:8px">
+              <input id="mintMintInput" class="dinput" type="text" placeholder="Mint address…" style="flex:1;min-width:0">
+              <button id="mintLoadMintBtn" class="btn-ghost btn-inline" type="button">Load token</button>
+            </div>
+            <div id="mintTokenSummary"></div>
+            <label class="dlabel" for="mintAmount">Amount to mint (<span id="mintAmtSymbol">—</span>)</label>
+            <input id="mintAmount" class="dinput" type="text" inputmode="decimal" placeholder="0.0">
+            <div class="rows" id="mintSummary"></div>
+            <p class="note">Minting increases the total supply. Tokens with a revoked mint authority can never be minted again — their supply is locked forever.</p>
+            <button id="mintBtn" class="btn-cta" type="button" style="margin-top:16px" disabled>Mint More</button>
+            <div id="mintStatus" class="status">Connect your wallet to mint tokens you have authority over.</div>
+            <div id="mintResult"></div>
+          </div>
+          </div>
+
+          <div id="deployRevokeSection" class="deploy-section hidden">
+          <h2>Revoke Authority</h2>
+          <p class="sub">Permanently give up mint or freeze authority on a token you control. Wallets and explorers then show the authority as revoked, which removes the related warnings.</p>
+          <div class="burn-card">
+            <label class="dlabel" for="revokeTokenSelect" style="margin-top:0">Token</label>
+            <select id="revokeTokenSelect" class="dselect"><option value="">Connect wallet to load your tokens</option></select>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button id="revokeRefreshBtn" class="btn-ghost btn-inline" type="button">Refresh my tokens</button>
+            </div>
+            <label class="dlabel" for="revokeMintInput">…or paste a mint address</label>
+            <div style="display:flex;gap:8px">
+              <input id="revokeMintInput" class="dinput" type="text" placeholder="Mint address…" style="flex:1;min-width:0">
+              <button id="revokeLoadMintBtn" class="btn-ghost btn-inline" type="button">Load token</button>
+            </div>
+            <div id="revokeTokenSummary"></div>
+            <p class="note" style="color:var(--red)"><b>Revoking is permanent and cannot be undone.</b> Revoking mint authority locks the supply forever; revoking freeze authority means no holder account can ever be frozen again.</p>
+            <div style="display:grid;gap:8px;margin-top:12px">
+              <button id="revokeMintBtn" class="btn-danger-ghost" type="button" disabled>🔒 Revoke Mint Authority</button>
+              <button id="revokeFreezeBtn" class="btn-danger-ghost" type="button" disabled>🔒 Revoke Freeze Authority</button>
+            </div>
+            <div id="revokeStatus" class="status">Connect your wallet to revoke authorities you hold.</div>
+            <div id="revokeResult"></div>
+          </div>
+          </div>
+
+          <div id="deployMyTokensSection" class="deploy-section hidden">
+          <h3 style="margin:0 0 4px;font-size:1rem;font-weight:800">My Tokens</h3>
+          <p class="note" style="margin-top:0">Tokens you created here plus tokens held in your connected wallet, with live on-chain supply, balance and authority status. Use the <b>🔥 Burn</b> menu above to burn tokens, or tap <b>Manage</b> on any token to mint more or revoke authorities.</p>
+          <div id="myList"></div>
+          </div>
+
+          <div id="deployCheckSection" class="deploy-section hidden">
+          <h2>Check Token</h2>
+          <p class="sub">Paste any mint address to read its live supply, decimals, authorities and your balance from chain — then manage it, swap it, or create a pool for it.</p>
+          <div style="display:flex;gap:8px">
+            <input id="checkMint" class="dinput" type="text" placeholder="Mint address…" style="flex:1;min-width:0">
+            <button id="checkBtn" class="btn-ghost btn-inline" type="button">Check token</button>
+          </div>
+          <div id="checkResult"></div>
+          </div>
+
+          <p class="note" style="margin-top:16px">Token creation and burning are irreversible and do not guarantee liquidity, listings, or value. This site never holds your keys or funds — every transaction is signed in your own wallet. You are responsible for ensuring your token complies with the laws that apply to you.</p>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <div class="card faq-card">
+    <h2>FAQ &amp; Fees</h2>
+    <p class="sub">What things cost on MiawSwap, and how the main features work. Every fee below is shown again on the confirmation screen before you sign.</p>
+    <details class="faq-item">
+      <summary>What does a swap cost?</summary>
+      <p>Three parts: MiawSwap's platform fees on the amount you receive — a <b>0.2% platform fee</b> plus a <b>pool-fee share equal to 10% of the routed pool's fee</b> (for example, a 0.30% pool fee adds 0.03%, for a 0.23% total; the combined platform fee is capped at 0.5%) — the <b>pool fee</b> itself, which goes to the pool's liquidity providers (typically 0.01%–1% depending on the pool, already included in the quote you see), and the Solana <b>network fee</b> of about 0.000005 SOL per transaction. The quote breakdown shows each platform-fee part before you sign. Price impact depends on your trade size versus pool depth; the quote shows it before you sign, and your max-impact setting can block a swap that moves the price too far.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What does creating a token cost?</summary>
+      <p>About <b>0.04–0.05 SOL</b> in total: mint rent ~0.0015 SOL, metadata rent ~0.006 SOL, token-account rent ~0.00075 SOL, permanent metadata storage ~0.001–0.005 SOL, network fees, and a <b>0.03 SOL service fee</b>. The full breakdown is shown before you sign. New tokens are created with mint and freeze authorities revoked and metadata immutable by default, so wallets show no authority warnings.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What does creating a pool or adding liquidity cost?</summary>
+      <p>Pool creation on the <b>cheapest pool</b> costs about <b>0.015 SOL</b> in rent only (no protocol fee); the <b>standard pool</b> costs <b>0.19 SOL</b> (0.15 SOL fee + ~0.04 SOL rent). Adding liquidity to an existing pool costs the network fee (~0.000005 SOL) plus ~0.00075 SOL rent for each new token account (refundable when the account closes). There is <b>no platform fee on liquidity</b> — MiawSwap's platform fees (0.2% plus the 10% pool-fee share) apply to swaps only; filled limit orders carry the 0.2% platform fee without the pool-fee share, since the pool fee at fill time cannot be known when the order is placed. Limit orders also carry a 0.1% fill fee (0.03% for stable pairs) charged by the limit-order service, deducted from the amount received when the order fills. Part of the cheapest-pool position rent is refunded when you close the position.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How do liquidity providers earn?</summary>
+      <p>Every swap in a pool pays that pool's fee tier (for example 0.25% or 0.30%), split between the pool's liquidity providers in proportion to their share. Fees accrue to your position and are collected when you withdraw. Liquidity providers also carry impermanent-loss risk: if the price ratio moves, your withdrawn amounts can be worth less than simply holding the tokens.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What is LP locking?</summary>
+      <p>Locking standard-pool LP tokens keeps the underlying liquidity in the pool, which is why locked pools are trusted more: the creator cannot pull the liquidity out. <b>Permanent</b> locking sends LP tokens to the incinerator address (<span class="mono">1nc1nerator11111111111111111111111111111111</span>), where they can never be recovered — it costs only the network fee. <b>Timed</b> locking (7, 30, or 365 days, or a custom date) places LP tokens in an on-chain escrow that nobody can withdraw from or cancel until the unlock date; creating one costs ≈0.0124 SOL total (0.01 SOL MiawSwap lock fee + ≈0.0024 SOL refundable account rent + network fee), and unlocking after the date costs only the network fee (≈0.000005 SOL). Pool cards show <b>LP locked %</b> (permanent + timed locked LP ÷ total LP supply). Cheapest-pool positions are NFTs; locking by burning the NFT is not offered here because it would trap the liquidity with no way to collect fees — closing the position in My Liquidity is the exit.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What do Burn, Mint More and Revoke Authority do?</summary>
+      <p><b>Burn</b> permanently destroys tokens from your wallet and reduces the total supply (network fee only, ~0.000005 SOL). <b>Mint More</b> creates additional supply and works only while your wallet holds the token's mint authority. <b>Revoke Authority</b> permanently gives up mint or freeze authority: revoking mint authority locks the supply forever, and revoking freeze authority means no holder account can ever be frozen again. All three are irreversible where stated, and each opens a confirmation with exact amounts before signing.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Does MiawSwap hold my funds or keys?</summary>
+      <p>No. MiawSwap is non-custodial: it never holds your keys, your tokens, or pool funds. Swaps execute through on-chain pools, liquidity goes into the pool contract on-chain with the LP position in your own wallet, and limit-order funds sit in an on-chain order account controlled by the limit-order program until they fill or you cancel. Every transaction is signed inside your own wallet — this site will never ask for your seed phrase.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Why does my new token show as unverified?</summary>
+      <p>Brand-new tokens have no trading history yet, so some wallets label them unverified until they gain liquidity and activity. That label is about history, not about your token being broken. Always share and double-check the exact mint address so buyers trade the real token, and create a pool so the token can actually be swapped.</p>
+    </details>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>Connect wallet</h3><p>Link any Solana wallet — Phantom, Solflare, Backpack, Glow, and more. Quotes work without one — your keys and funds always stay in your wallet.</p></div>
+    <div class="step"><div class="num">2</div><h3>Swap at best route</h3><p>Best-route routing across Solana pools for the best price, with fees and price impact shown before you sign.</p></div>
+    <div class="step"><div class="num">3</div><h3>Add liquidity &amp; earn fees</h3><p>Add liquidity directly on this site — pool creation from ≈0.015 SOL — and earn a share of every swap fee in your pool.</p></div>
+  </div>
+
+  <footer>
+    <span class="foot-logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#101010" stroke="#333333" stroke-width="1.5"/><path d="M11 7 L17.5 17.5 C20.5 15 27.5 15 30.5 17.5 L37 7 L38.5 21.5 C40.5 26 39.5 32.5 35.5 36 C31.5 39.5 16.5 39.5 12.5 36 C8.5 32.5 7.5 26 9.5 21.5 Z" fill="#000000" stroke="#f2f2f2" stroke-width="2" stroke-linejoin="round"/><ellipse cx="18.5" cy="26.5" rx="2.1" ry="3" fill="#2bd99a"/><ellipse cx="29.5" cy="26.5" rx="2.1" ry="3" fill="#2bd99a"/><path d="M22.6 31.5 L25.4 31.5 L24 33.4 Z" fill="#f2f2f2"/></svg></span><b>MiawSwap</b> · miawswap.my.id<br>
+    Live quotes · Solana mainnet · Non-custodial swaps<br>
+    Official tokens shown with mainnet mints. Always verify the mint address before swapping.<br>
+    <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · Security contact: <a href="/.well-known/security.txt">security.txt</a>
+  </footer>
+</div>
+
+<div id="pickerScrim" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Select token">
+    <div class="sheet-head"><h3>Select token</h3><button id="pickerClose" class="xbtn" type="button" aria-label="Close">✕</button></div>
+    <input id="pickerSearch" class="search" placeholder="Search name, symbol, or mint…" aria-label="Search tokens">
+    <div id="pickerList" class="picker-list"></div>
+  </div>
+</div>
+
+<div id="walletScrim" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Connect wallet">
+    <div class="sheet-head"><h3>Connect wallet</h3><button id="walletClose" class="xbtn" type="button" aria-label="Close">✕</button></div>
+    <p class="note" style="margin:0 0 12px">Choose a Solana wallet. Your keys and funds always stay in your wallet — this site only asks it to sign.</p>
+    <div id="walletList" class="picker-list"></div>
+    <div id="walletNone"></div>
+    <div class="sheet-foot">🔒 <b>Never enter your seed phrase or private key on any website</b> — including this one. Connecting only shares your public address; signing happens inside your wallet app. If any page asks for your seed phrase, close it immediately.</div>
+  </div>
+</div>
+
+<div id="confirmScrim" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Confirm swap">
+    <div class="sheet-head"><h3>Confirm swap</h3><button id="confirmClose" class="xbtn" type="button" aria-label="Close">✕</button></div>
+    <p class="note" style="margin:0 0 14px">Check these details, then confirm. Your wallet will ask you to sign — only approve if the wallet shows the same tokens and amounts.</p>
+    <div class="confirm-rows">
+      <div class="row"><span>You sell</span><b id="cfSell">—</b></div>
+      <div class="row"><span>You receive (estimated)</span><b id="cfReceive">—</b></div>
+      <div class="row"><span>Minimum received</span><b id="cfMin">—</b></div>
+      <div class="row"><span>Route</span><b id="cfRoute">—</b></div>
+      <div class="row"><span>Price impact</span><b id="cfImpact">—</b></div>
+      <div class="row"><span>Your max price impact</span><b id="cfMaxImpact">—</b></div>
+      <div class="row"><span>Platform fee (0.2%)</span><b id="cfPlatformFee">0.2%</b></div>
+      <div class="row"><span>Pool-fee share (10%)</span><b id="cfPoolFeeShare">—</b></div>
+      <div class="row"><span>Total platform fees</span><b id="cfPlatformFeeTotal">—</b></div>
+      <div class="row hidden" id="cfFeeSetupRow"><span>Fee account setup</span><b id="cfFeeSetup">—</b></div>
+      <div class="row"><span>Network fee</span><b>~0.000005 SOL (paid from your wallet)</b></div>
+      <div class="row"><span>Output token mint</span><b id="cfMint">—</b></div>
+      <div id="cfMintWarn" class="status err hidden"></div>
+    </div>
+    <div id="cfImpactWarn" class="impact-alert hidden"></div>
+    <div class="confirm-actions">
+      <button id="confirmSignBtn" class="btn-cta" type="button">Confirm &amp; Sign</button>
+      <button id="confirmCancelBtn" class="btn-ghost" type="button">Cancel</button>
+    </div>
+    <div class="sheet-foot">This site will never ask for your seed phrase. If the price moves beyond your slippage before signing, the swap is cancelled automatically.</div>
+  </div>
+</div>
+
+
+<div id="deployConfirmScrim" class="scrim hidden">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Confirm">
+    <div class="sheet-head"><h3 id="dcTitle">Confirm</h3><button id="dcClose" class="xbtn" type="button" aria-label="Close">✕</button></div>
+    <div id="dcBody" class="sheet-scroll"></div>
+    <div class="confirm-actions" style="margin-top:14px">
+      <button id="dcOk" class="btn-cta" type="button">Confirm &amp; Sign</button>
+      <button id="dcCancel" class="btn-ghost" type="button">Cancel</button>
+    </div>
+    <div class="sheet-foot">This site will never ask for your seed phrase. Only approve if your wallet shows the same action described here.</div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="./app-core.min.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
