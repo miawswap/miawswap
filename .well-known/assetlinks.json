@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.my.miawswap.app",
+      "sha256_cert_fingerprints": [
+        "73:A9:CE:0A:D0:FF:6A:25:89:05:C3:EA:4B:27:57:0D:44:AB:AC:79:FA:57:B2:1D:37:E6:48:54:5E:C3:D2:00"
+      ]
+    }
+  }
+]

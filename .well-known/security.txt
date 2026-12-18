@@ -1,0 +1,11 @@
+Contact: https://miawswap.my.id/
+Expires: 2027-12-18T00:00:00.000Z
+Preferred-Languages: en, id
+Canonical: https://miawswap.my.id/.well-known/security.txt
+Policy: https://miawswap.my.id/terms.html
+
+# MiawSwap is a non-custodial Solana DEX. It never holds user funds or keys;
+# every transaction is signed in the user's own wallet. If you find a security
+# issue, please report it through the contact above. Never send a seed phrase
+# or private key to anyone claiming to be MiawSwap support — MiawSwap will
+# never ask for one.
